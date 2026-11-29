@@ -67,6 +67,14 @@ class TinyStoriesModelTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exceeds configured seq_len"):
             model(torch.ones((1, 17), dtype=torch.long))
 
+    def test_initial_loss_is_in_a_reasonable_range(self) -> None:
+        torch.manual_seed(7)
+        model = TinyStoriesLM(self.make_config("mha"))
+        tokens = torch.randint(0, 128, (2, 12))
+        _, loss = model(tokens, tokens)
+        self.assertIsNotNone(loss)
+        self.assertLess(loss.item(), 12.0)
+
 
 if __name__ == "__main__":
     unittest.main()
