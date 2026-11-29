@@ -83,6 +83,20 @@ user-controlled location before a session ends.
 python -m src.tinyattn.generate --checkpoint runs/mha/checkpoint.pt --tokenizer data/tinystories/tokenizer.json --prompt "Once upon a time" --max-new-tokens 120
 ```
 
+## Compare checkpoints on identical validation windows
+
+Training-time validation loss uses freshly sampled batches. For a more
+reproducible comparison, evaluate all checkpoints on the same deterministic
+validation windows:
+
+```bash
+python -m src.tinyattn.evaluate --data-dir /kaggle/working/data/tinystories --checkpoints /kaggle/working/runs/mha-baseline/checkpoint.pt /kaggle/working/runs/gqa/checkpoint.pt /kaggle/working/runs/swa-pure/checkpoint.pt /kaggle/working/runs/mla/checkpoint.pt /kaggle/working/runs/hybrid-interleaved/checkpoint.pt /kaggle/working/runs/hybrid-depth/checkpoint.pt --eval-batches 100 --batch-size 8
+```
+
+The script reports loss and perplexity using the same validation examples for
+each checkpoint. This is still a single-seed comparison, not a statistical
+claim. It does not measure KV-cache memory or cached decoding latency.
+
 ## Run tests
 
 ```bash
