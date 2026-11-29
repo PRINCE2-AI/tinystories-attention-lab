@@ -42,6 +42,11 @@ class TinyStoriesModelTests(unittest.TestCase):
         self.assertEqual(interleaved, ["swa", "swa", "swa", "mha"])
         self.assertEqual(depth, ["swa", "swa", "mha", "mha"])
 
+    def test_swa_uses_full_key_value_heads(self) -> None:
+        model = TinyStoriesLM(self.make_config("swa"))
+        attention = model.blocks[0].attention
+        self.assertEqual(attention.n_kv_heads, self.make_config("swa").n_heads)
+
     def test_future_tokens_do_not_change_earlier_logits(self) -> None:
         for architecture in (
             "mha",

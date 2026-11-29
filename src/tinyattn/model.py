@@ -67,7 +67,9 @@ class CausalAttention(nn.Module):
     ) -> None:
         super().__init__()
         head_dim = config.d_model // config.n_heads
-        kv_heads = config.n_heads if kind == "mha" else config.n_kv_heads
+        kv_heads = (
+            config.n_heads if kind in ("mha", "swa") else config.n_kv_heads
+        )
         if kind == "gqa" and kv_heads == config.n_heads:
             raise ValueError("GQA requires n_kv_heads < n_heads")
 
