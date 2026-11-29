@@ -166,6 +166,7 @@ and run:
 
 ```python
 !git -C /kaggle/working/project pull origin master
+%cd /kaggle/working/project
 !python -m src.tinyattn.package_results
 from IPython.display import FileLink, display
 display(FileLink("/kaggle/working/tinystories-experiment-checkpoints.zip"))
