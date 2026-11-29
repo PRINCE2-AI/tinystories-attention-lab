@@ -83,6 +83,22 @@ user-controlled location before a session ends.
 python -m src.tinyattn.generate --checkpoint runs/mha/checkpoint.pt --tokenizer data/tinystories/tokenizer.json --prompt "Once upon a time" --max-new-tokens 120
 ```
 
+The simple generator above recomputes the full context at every step. For cached
+autoregressive decoding, use the benchmark entry point below; it reports TTFT,
+decode throughput, live cache tensor size, and peak GPU allocation. MLA-style
+attention stores the low-rank latent cache and reconstructs its K/V projections
+for attention; this is an educational approximation, not DeepSeek MLA.
+
+```bash
+python -m src.tinyattn.benchmark --tokenizer data/tinystories/tokenizer.json --checkpoints runs/mha-baseline/checkpoint.pt runs/gqa/checkpoint.pt runs/swa-pure/checkpoint.pt runs/mla/checkpoint.pt runs/hybrid-interleaved/checkpoint.pt runs/hybrid-depth/checkpoint.pt --prompt "Once upon a time, there was a little girl." --batch-sizes 1 8 32 --max-new-tokens 64 --warmup 2 --repeats 3
+```
+
+The benchmark uses FP16 autocast on CUDA by default and FP32 on CPU. Compare
+models on the same device, precision, prompt, batch sizes, and generation
+length. `live_cache_bytes` is the payload size of cache tensors; it is not the
+same as peak GPU allocation, which also includes model weights and temporary
+activations.
+
 ## Compare checkpoints on identical validation windows
 
 Training-time validation loss uses freshly sampled batches. For a more

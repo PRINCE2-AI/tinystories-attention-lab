@@ -2,7 +2,12 @@ import unittest
 
 import torch
 
-from src.tinyattn.model import ModelConfig, TinyStoriesLM, attention_schedule
+from src.tinyattn.model import (
+    CausalAttention,
+    ModelConfig,
+    TinyStoriesLM,
+    attention_schedule,
+)
 
 
 class TinyStoriesModelTests(unittest.TestCase):
@@ -45,7 +50,32 @@ class TinyStoriesModelTests(unittest.TestCase):
     def test_swa_uses_full_key_value_heads(self) -> None:
         model = TinyStoriesLM(self.make_config("swa"))
         attention = model.blocks[0].attention
+        if not isinstance(attention, CausalAttention):
+            self.fail("SWA should use CausalAttention")
         self.assertEqual(attention.n_kv_heads, self.make_config("swa").n_heads)
+
+    def test_cached_decode_matches_full_sequence_logits(self) -> None:
+        for architecture in (
+            "mha",
+            "gqa",
+            "mla",
+            "swa",
+            "hybrid-interleaved",
+            "hybrid-depth",
+        ):
+            with self.subTest(architecture=architecture):
+                torch.manual_seed(19)
+                model = TinyStoriesLM(self.make_config(architecture)).eval()
+                tokens = torch.randint(0, 128, (2, 9))
+                with torch.inference_mode():
+                    _, cache = model.forward_with_cache(tokens[:, :-1])
+                    cached_logits, _ = model.decode_step(
+                        tokens[:, -1:], position=8, caches=cache
+                    )
+                    full_logits, _ = model(tokens)
+                torch.testing.assert_close(
+                    cached_logits[:, -1], full_logits[:, -1], rtol=1e-4, atol=1e-4
+                )
 
     def test_future_tokens_do_not_change_earlier_logits(self) -> None:
         for architecture in (
