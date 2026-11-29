@@ -6,8 +6,8 @@ hybrid layer schedules on TinyStories.
 
 This is an educational implementation, not a byte-for-byte reproduction of
 DeepSeek MLA. In particular, it does not implement MLA's decoupled rotary
-position embeddings or an inference KV cache. The current generator recomputes
-the full context at each step, so its speed is not a KV-cache benchmark.
+position embeddings. The simple generator recomputes the full context at every
+step; the benchmark command uses a separate incremental KV-cache decode path.
 
 ## What is included
 
@@ -15,6 +15,7 @@ the full context at each step, so its speed is not a KV-cache benchmark.
 - Configurable decoder-only Transformer with six attention layouts
 - Single-GPU/CPU training with validation loss and checkpoint saving
 - Checkpoint-based text generation
+- Incremental cached decoding with TTFT, throughput, cache-size, and GPU-memory measurements
 - Small CPU-friendly tests for output shapes and causal behavior
 
 ## Setup
@@ -110,8 +111,43 @@ python -m src.tinyattn.evaluate --data-dir /kaggle/working/data/tinystories --ch
 ```
 
 The script reports loss and perplexity using the same validation examples for
-each checkpoint. This is still a single-seed comparison, not a statistical
-claim. It does not measure KV-cache memory or cached decoding latency.
+each checkpoint. To compare seeds, pass every seed checkpoint and aggregate
+the results separately; the script does not perform statistical analysis.
+
+## Preliminary Kaggle T4 results
+
+These are a small-scale comparison, not a general claim. Each model used
+`d_model=128`, 4 layers, 4 query heads, context 256, batch size 8, and 5,000
+training steps. Validation uses the same 100 windows for every checkpoint;
+loss is mean ± sample standard deviation over three training seeds
+(`1337`, `2027`, `2028`).
+
+| Architecture | Validation loss | Parameters |
+|---|---:|---:|
+| MHA | 3.2283 ± 0.0116 | 1,348,352 |
+| GQA | 3.2308 ± 0.0139 | 1,282,816 |
+| SWA | 3.2222 ± 0.0097 | 1,348,352 |
+| MLA-style | 3.1920 ± 0.0014 | 1,315,584 |
+| Hybrid interleaved | 3.2234 ± 0.0092 | 1,348,352 |
+| Hybrid depth | 3.2244 ± 0.0113 | 1,348,352 |
+
+Cached decoding was measured on one checkpoint per architecture (seed `1337`)
+with FP16 autocast, an 11-token prompt, 220 generated tokens, and three timing
+repeats. The following table reports batch size 8:
+
+| Architecture | TTFT (ms) | Decode tokens/sec | Live cache (MiB) | Peak GPU allocation (MiB) |
+|---|---:|---:|---:|---:|
+| MHA | 2.41 | 3,070 | 3.59 | 22.58 |
+| GQA | 3.07 | 2,799 | 1.80 | 18.74 |
+| SWA | 3.28 | 3,025 | 2.00 | 19.44 |
+| MLA-style | 2.67 | 2,853 | 0.90 | 17.07 |
+| Hybrid interleaved | 3.14 | 2,993 | 2.40 | 20.22 |
+| Hybrid depth | 2.84 | 2,987 | 2.80 | 21.01 |
+
+In this run, MLA-style had the lowest validation loss and smallest live cache,
+but did not have the highest decode throughput. Results depend on this small
+model, sequence length, kernels, and benchmark settings; repeat measurements on
+the target hardware before making broader claims.
 
 ## Run tests
 
@@ -126,7 +162,7 @@ that a particular run fits a fixed Kaggle quota. Dataset token counts, runtime,
 and achievable batch size depend on tokenizer, hardware, kernels, and settings.
 Record those settings and measure them on the target accelerator.
 
-To support a fair systems study, follow up with parameter-matched configurations,
-multiple seeds, cached decoding, synchronized warm-up/measurement, peak-memory
-tracking, and quality evaluation on held-out prompts. Consider a UI only after
-the experiment and benchmark results are stable.
+To strengthen the study, follow up with parameter-matched configurations,
+evaluation over more of the validation split, confidence intervals, and
+held-out story-quality evaluation. Consider a UI only after the experiment and
+benchmark results are stable.
