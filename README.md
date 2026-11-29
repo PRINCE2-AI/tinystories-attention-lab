@@ -16,7 +16,10 @@ step; the benchmark command uses a separate incremental KV-cache decode path.
 - Single-GPU/CPU training with validation loss and checkpoint saving
 - Checkpoint-based text generation
 - Incremental cached decoding with TTFT, throughput, cache-size, and GPU-memory measurements
+- Interactive Streamlit dashboard with architecture animation and benchmark charts
 - Small CPU-friendly tests for output shapes and causal behavior
+
+![Attention architecture overview](docs/attention-architectures.svg)
 
 ## Setup
 
@@ -148,6 +151,29 @@ In this run, MLA-style had the lowest validation loss and smallest live cache,
 but did not have the highest decode throughput. Results depend on this small
 model, sequence length, kernels, and benchmark settings; repeat measurements on
 the target hardware before making broader claims.
+
+## Interactive dashboard
+
+Run the app locally:
+
+```bash
+streamlit run dashboard.py
+```
+
+The dashboard visualizes the recorded results and animated attention flow.
+To prepare the checkpoint ZIP in Kaggle, first pull the latest project update
+and run:
+
+```python
+!git -C /kaggle/working/project pull origin master
+!python -m src.tinyattn.package_results
+from IPython.display import FileLink, display
+display(FileLink("/kaggle/working/tinystories-experiment-checkpoints.zip"))
+```
+
+Download that ZIP, run the app locally, and upload it in the dashboard to enable
+interactive cached story generation. The ZIP contains model checkpoints and
+the tokenizer, not the large training binaries.
 
 ## Run tests
 

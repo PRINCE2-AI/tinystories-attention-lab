@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="510" viewBox="0 0 1200 510" role="img" aria-labelledby="title description">
+  <title id="title">Attention architecture comparison</title>
+  <desc id="description">Diagram comparing full multi-head, grouped-query, sliding-window, and latent-compressed attention.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#101a30"/>
+      <stop offset="1" stop-color="#182944"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" x2="1">
+      <stop offset="0" stop-color="#46d9c2"/>
+      <stop offset="1" stop-color="#75a7ff"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#75a7ff"/>
+    </marker>
+    <style>
+      .title { font: 700 25px system-ui, sans-serif; fill: #f4f7ff; }
+      .subtitle { font: 14px system-ui, sans-serif; fill: #a9bad3; }
+      .name { font: 700 17px system-ui, sans-serif; fill: #f4f7ff; }
+      .label { font: 12px system-ui, sans-serif; fill: #c4d2e7; }
+      .node { fill: #203854; stroke: #75a7ff; stroke-width: 1.5; }
+      .latent { fill: #183c42; stroke: #46d9c2; stroke-width: 1.5; }
+      .edge { stroke: #75a7ff; stroke-width: 1.6; opacity: .8; fill: none; }
+      .flow { stroke-dasharray: 6 7; animation: flow 2.2s linear infinite; }
+      .panel { fill: #111f35; stroke: #304969; stroke-width: 1; }
+      .dot { fill: #46d9c2; filter: drop-shadow(0 0 5px #46d9c2); }
+      @keyframes flow { to { stroke-dashoffset: -26; } }
+    </style>
+  </defs>
+  <rect width="1200" height="510" rx="24" fill="url(#background)"/>
+  <text x="40" y="52" class="title">How the attention variants route context</text>
+  <text x="40" y="78" class="subtitle">Same decoder task, different ways to represent and retain past tokens.</text>
+
+  <g transform="translate(30 108)">
+    <rect width="270" height="350" rx="16" class="panel"/>
+    <text x="20" y="34" class="name">Full MHA</text>
+    <text x="20" y="56" class="label">Every query can use each past K/V.</text>
+    <g class="label" text-anchor="middle">
+      <text x="45" y="108">t₁</text><text x="100" y="108">t₂</text><text x="155" y="108">t₃</text><text x="220" y="108">q₄</text>
+    </g>
+    <g class="edge flow">
+      <path d="M220 125 Q185 165 45 190"/><path d="M220 125 Q190 150 100 190"/>
+      <path d="M220 125 Q215 155 155 190"/><path d="M220 125 L220 190"/>
+    </g>
+    <g>
+      <circle cx="45" cy="205" r="13" class="node"/><circle cx="100" cy="205" r="13" class="node"/>
+      <circle cx="155" cy="205" r="13" class="node"/><circle cx="220" cy="205" r="13" class="node"/>
+    </g>
+    <text x="20" y="255" class="label">Q heads ↔ full K/V heads</text>
+    <text x="20" y="298" class="subtitle">Largest cache in this comparison.</text>
+  </g>
+
+  <g transform="translate(325 108)">
+    <rect width="270" height="350" rx="16" class="panel"/>
+    <text x="20" y="34" class="name">GQA</text>
+    <text x="20" y="56" class="label">Several query heads share K/V heads.</text>
+    <g class="label" text-anchor="middle">
+      <text x="55" y="112">Q₁</text><text x="105" y="112">Q₂</text><text x="165" y="112">Q₃</text><text x="215" y="112">Q₄</text>
+      <text x="82" y="238">KV₁</text><text x="188" y="238">KV₂</text>
+    </g>
+    <g class="edge flow">
+      <path d="M55 125 L82 205"/><path d="M105 125 L82 205"/>
+      <path d="M165 125 L188 205"/><path d="M215 125 L188 205"/>
+    </g>
+    <circle cx="82" cy="215" r="17" class="latent"/><circle cx="188" cy="215" r="17" class="latent"/>
+    <text x="20" y="286" class="subtitle">Fewer stored K/V heads;</text>
+    <text x="20" y="307" class="subtitle">queries still span the context.</text>
+  </g>
+
+  <g transform="translate(620 108)">
+    <rect width="270" height="350" rx="16" class="panel"/>
+    <text x="20" y="34" class="name">Sliding Window</text>
+    <text x="20" y="56" class="label">Each query attends within a local window.</text>
+    <g class="label" text-anchor="middle">
+      <text x="45" y="126">t₁</text><text x="100" y="126">t₂</text><text x="155" y="126">t₃</text><text x="220" y="126">q₄</text>
+    </g>
+    <path d="M82 100 H240 V229 H82 Z" fill="#46d9c2" opacity=".08" stroke="#46d9c2" stroke-dasharray="5 6"/>
+    <g class="edge flow">
+      <path d="M220 145 Q190 177 100 213"/><path d="M220 145 Q210 178 155 213"/>
+      <path d="M220 145 L220 213"/>
+    </g>
+    <circle cx="45" cy="225" r="13" class="node" opacity=".35"/>
+    <circle cx="100" cy="225" r="13" class="node"/><circle cx="155" cy="225" r="13" class="node"/>
+    <circle cx="220" cy="225" r="13" class="latent"/>
+    <text x="20" y="285" class="subtitle">Cache stops growing once</text>
+    <text x="20" y="307" class="subtitle">the configured window is full.</text>
+  </g>
+
+  <g transform="translate(915 108)">
+    <rect width="255" height="350" rx="16" class="panel"/>
+    <text x="20" y="34" class="name">MLA-style</text>
+    <text x="20" y="56" class="label">Store a compact latent per token.</text>
+    <g class="label" text-anchor="middle">
+      <text x="48" y="122">tokens</text><text x="130" y="185">z</text>
+      <text x="207" y="145">K</text><text x="207" y="222">V</text>
+    </g>
+    <g class="edge flow">
+      <path d="M65 130 L112 175"/><path d="M65 145 L112 185"/><path d="M65 160 L112 195"/>
+      <path d="M148 180 L188 145"/><path d="M148 194 L188 222"/>
+    </g>
+    <rect x="112" y="167" width="36" height="44" rx="9" class="latent"/>
+    <circle cx="207" cy="145" r="14" class="node"/><circle cx="207" cy="222" r="14" class="node"/>
+    <text x="20" y="285" class="subtitle">Small cache payload here;</text>
+    <text x="20" y="307" class="subtitle">K/V projections are rebuilt.</text>
+  </g>
+
+  <circle class="dot" r="5" cy="480">
+    <animate attributeName="cx" values="40;1160;40" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <path d="M40 480 H1160" stroke="url(#accent)" stroke-width="2" opacity=".45"/>
+</svg>

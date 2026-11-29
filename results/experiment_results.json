@@ -1,0 +1,354 @@
+{
+  "metadata": {
+    "hardware": "Kaggle NVIDIA T4",
+    "training": {
+      "d_model": 128,
+      "n_layers": 4,
+      "n_heads": 4,
+      "seq_len": 256,
+      "batch_size": 8,
+      "max_steps": 5000,
+      "seeds": [1337, 2027, 2028]
+    },
+    "validation": {
+      "batches": 100,
+      "batch_size": 8,
+      "seq_len": 256,
+      "shared_windows": true
+    },
+    "benchmark": {
+      "precision": "FP16 autocast",
+      "prompt_tokens": 11,
+      "warmup": 1,
+      "repeats": 3
+    }
+  },
+  "architectures": [
+    {
+      "id": "mha",
+      "name": "Full MHA",
+      "description": "Every query head attends to all available past key/value heads.",
+      "parameters": 1348352,
+      "validation_mean": 3.22829,
+      "validation_std": 0.01163,
+      "validation_seed_losses": [3.21576, 3.23874, 3.23037]
+    },
+    {
+      "id": "gqa",
+      "name": "GQA",
+      "description": "Query heads share a smaller set of key/value heads.",
+      "parameters": 1282816,
+      "validation_mean": 3.23078,
+      "validation_std": 0.01394,
+      "validation_seed_losses": [3.24637, 3.21952, 3.22644]
+    },
+    {
+      "id": "swa",
+      "name": "Sliding Window",
+      "description": "Each layer attends only within its recent-token window.",
+      "parameters": 1348352,
+      "validation_mean": 3.2222,
+      "validation_std": 0.0097,
+      "validation_seed_losses": [3.21125, 3.22971, 3.22564]
+    },
+    {
+      "id": "mla",
+      "name": "MLA-style",
+      "description": "Caches a compact per-token latent and reconstructs K/V projections.",
+      "parameters": 1315584,
+      "validation_mean": 3.19197,
+      "validation_std": 0.00139,
+      "validation_seed_losses": [3.19091, 3.19146, 3.19354]
+    },
+    {
+      "id": "hybrid-interleaved",
+      "name": "Hybrid Interleaved",
+      "description": "Repeats three local-attention layers followed by one global layer.",
+      "parameters": 1348352,
+      "validation_mean": 3.22343,
+      "validation_std": 0.00921,
+      "validation_seed_losses": [3.21311, 3.23083, 3.22635]
+    },
+    {
+      "id": "hybrid-depth",
+      "name": "Hybrid Depth-Scheduled",
+      "description": "Uses local attention in early layers and global attention in later layers.",
+      "parameters": 1348352,
+      "validation_mean": 3.22438,
+      "validation_std": 0.01134,
+      "validation_seed_losses": [3.21235, 3.23487, 3.22592]
+    }
+  ],
+  "benchmarks": [
+    {
+      "architecture": "mha",
+      "generated_tokens": 64,
+      "batch_size": 1,
+      "ttft_ms": 2.41897,
+      "decode_tokens_per_second": 405.41,
+      "cache_bytes": 151552,
+      "peak_gpu_mib": 15.58
+    },
+    {
+      "architecture": "mha",
+      "generated_tokens": 64,
+      "batch_size": 8,
+      "ttft_ms": 2.47889,
+      "decode_tokens_per_second": 3108.35,
+      "cache_bytes": 1212416,
+      "peak_gpu_mib": 17.70
+    },
+    {
+      "architecture": "mha",
+      "generated_tokens": 64,
+      "batch_size": 32,
+      "ttft_ms": 2.79001,
+      "decode_tokens_per_second": 11632.7,
+      "cache_bytes": 4849664,
+      "peak_gpu_mib": 25.0
+    },
+    {
+      "architecture": "gqa",
+      "generated_tokens": 64,
+      "batch_size": 1,
+      "ttft_ms": 2.87577,
+      "decode_tokens_per_second": 362.48,
+      "cache_bytes": 75776,
+      "peak_gpu_mib": 15.19
+    },
+    {
+      "architecture": "gqa",
+      "generated_tokens": 64,
+      "batch_size": 8,
+      "ttft_ms": 2.71804,
+      "decode_tokens_per_second": 2813.31,
+      "cache_bytes": 606208,
+      "peak_gpu_mib": 16.30
+    },
+    {
+      "architecture": "gqa",
+      "generated_tokens": 64,
+      "batch_size": 32,
+      "ttft_ms": 2.85985,
+      "decode_tokens_per_second": 10837.54,
+      "cache_bytes": 2424832,
+      "peak_gpu_mib": 20.16
+    },
+    {
+      "architecture": "swa",
+      "generated_tokens": 64,
+      "batch_size": 1,
+      "ttft_ms": 3.2735,
+      "decode_tokens_per_second": 380.79,
+      "cache_bytes": 151552,
+      "peak_gpu_mib": 15.58
+    },
+    {
+      "architecture": "swa",
+      "generated_tokens": 64,
+      "batch_size": 8,
+      "ttft_ms": 3.7216,
+      "decode_tokens_per_second": 2953.56,
+      "cache_bytes": 1212416,
+      "peak_gpu_mib": 17.70
+    },
+    {
+      "architecture": "swa",
+      "generated_tokens": 64,
+      "batch_size": 32,
+      "ttft_ms": 3.24899,
+      "decode_tokens_per_second": 11180.56,
+      "cache_bytes": 4849664,
+      "peak_gpu_mib": 25.0
+    },
+    {
+      "architecture": "mla",
+      "generated_tokens": 64,
+      "batch_size": 1,
+      "ttft_ms": 2.76373,
+      "decode_tokens_per_second": 325.53,
+      "cache_bytes": 37888,
+      "peak_gpu_mib": 15.25
+    },
+    {
+      "architecture": "mla",
+      "generated_tokens": 64,
+      "batch_size": 8,
+      "ttft_ms": 2.69437,
+      "decode_tokens_per_second": 2863.63,
+      "cache_bytes": 303104,
+      "peak_gpu_mib": 16.0
+    },
+    {
+      "architecture": "mla",
+      "generated_tokens": 64,
+      "batch_size": 32,
+      "ttft_ms": 2.85497,
+      "decode_tokens_per_second": 10773.95,
+      "cache_bytes": 1212416,
+      "peak_gpu_mib": 18.55
+    },
+    {
+      "architecture": "hybrid-interleaved",
+      "generated_tokens": 64,
+      "batch_size": 1,
+      "ttft_ms": 3.30563,
+      "decode_tokens_per_second": 386.3,
+      "cache_bytes": 151552,
+      "peak_gpu_mib": 15.58
+    },
+    {
+      "architecture": "hybrid-interleaved",
+      "generated_tokens": 64,
+      "batch_size": 8,
+      "ttft_ms": 3.06693,
+      "decode_tokens_per_second": 2999.96,
+      "cache_bytes": 1212416,
+      "peak_gpu_mib": 17.70
+    },
+    {
+      "architecture": "hybrid-interleaved",
+      "generated_tokens": 64,
+      "batch_size": 32,
+      "ttft_ms": 3.28088,
+      "decode_tokens_per_second": 11448.16,
+      "cache_bytes": 4849664,
+      "peak_gpu_mib": 25.0
+    },
+    {
+      "architecture": "hybrid-depth",
+      "generated_tokens": 64,
+      "batch_size": 1,
+      "ttft_ms": 2.90807,
+      "decode_tokens_per_second": 385.09,
+      "cache_bytes": 151552,
+      "peak_gpu_mib": 15.58
+    },
+    {
+      "architecture": "hybrid-depth",
+      "generated_tokens": 64,
+      "batch_size": 8,
+      "ttft_ms": 2.85189,
+      "decode_tokens_per_second": 2997.42,
+      "cache_bytes": 1212416,
+      "peak_gpu_mib": 17.70
+    },
+    {
+      "architecture": "hybrid-depth",
+      "generated_tokens": 64,
+      "batch_size": 32,
+      "ttft_ms": 3.07904,
+      "decode_tokens_per_second": 11744.71,
+      "cache_bytes": 4849664,
+      "peak_gpu_mib": 25.0
+    },
+    {
+      "architecture": "mha",
+      "generated_tokens": 220,
+      "batch_size": 1,
+      "ttft_ms": 2.78301,
+      "decode_tokens_per_second": 371.36,
+      "cache_bytes": 471040,
+      "peak_gpu_mib": 16.19
+    },
+    {
+      "architecture": "mha",
+      "generated_tokens": 220,
+      "batch_size": 8,
+      "ttft_ms": 2.40789,
+      "decode_tokens_per_second": 3070.17,
+      "cache_bytes": 3768320,
+      "peak_gpu_mib": 22.58
+    },
+    {
+      "architecture": "gqa",
+      "generated_tokens": 220,
+      "batch_size": 1,
+      "ttft_ms": 2.96747,
+      "decode_tokens_per_second": 354.15,
+      "cache_bytes": 235520,
+      "peak_gpu_mib": 15.49
+    },
+    {
+      "architecture": "gqa",
+      "generated_tokens": 220,
+      "batch_size": 8,
+      "ttft_ms": 3.07296,
+      "decode_tokens_per_second": 2799.31,
+      "cache_bytes": 1884160,
+      "peak_gpu_mib": 18.74
+    },
+    {
+      "architecture": "swa",
+      "generated_tokens": 220,
+      "batch_size": 1,
+      "ttft_ms": 3.23337,
+      "decode_tokens_per_second": 390.37,
+      "cache_bytes": 262144,
+      "peak_gpu_mib": 15.79
+    },
+    {
+      "architecture": "swa",
+      "generated_tokens": 220,
+      "batch_size": 8,
+      "ttft_ms": 3.27812,
+      "decode_tokens_per_second": 3024.6,
+      "cache_bytes": 2097152,
+      "peak_gpu_mib": 19.44
+    },
+    {
+      "architecture": "mla",
+      "generated_tokens": 220,
+      "batch_size": 1,
+      "ttft_ms": 2.79545,
+      "decode_tokens_per_second": 370.74,
+      "cache_bytes": 117760,
+      "peak_gpu_mib": 15.39
+    },
+    {
+      "architecture": "mla",
+      "generated_tokens": 220,
+      "batch_size": 8,
+      "ttft_ms": 2.66704,
+      "decode_tokens_per_second": 2853.46,
+      "cache_bytes": 942080,
+      "peak_gpu_mib": 17.07
+    },
+    {
+      "architecture": "hybrid-interleaved",
+      "generated_tokens": 220,
+      "batch_size": 1,
+      "ttft_ms": 3.51541,
+      "decode_tokens_per_second": 376.18,
+      "cache_bytes": 314368,
+      "peak_gpu_mib": 15.89
+    },
+    {
+      "architecture": "hybrid-interleaved",
+      "generated_tokens": 220,
+      "batch_size": 8,
+      "ttft_ms": 3.14027,
+      "decode_tokens_per_second": 2993.28,
+      "cache_bytes": 2514944,
+      "peak_gpu_mib": 20.22
+    },
+    {
+      "architecture": "hybrid-depth",
+      "generated_tokens": 220,
+      "batch_size": 1,
+      "ttft_ms": 2.96513,
+      "decode_tokens_per_second": 390.11,
+      "cache_bytes": 366592,
+      "peak_gpu_mib": 15.99
+    },
+    {
+      "architecture": "hybrid-depth",
+      "generated_tokens": 220,
+      "batch_size": 8,
+      "ttft_ms": 2.83998,
+      "decode_tokens_per_second": 2986.86,
+      "cache_bytes": 2932736,
+      "peak_gpu_mib": 21.01
+    }
+  ]
+}
